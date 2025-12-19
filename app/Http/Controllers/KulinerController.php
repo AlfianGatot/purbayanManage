@@ -7,6 +7,8 @@ use App\Models\Kuliner;
 use App\Models\KulinerMenu;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class KulinerController extends Controller
 {
@@ -39,7 +41,7 @@ class KulinerController extends Controller
                 $gambarRestoranPath = $request->file('gambar_restoran')->store('kuliners/restoran', 'public');
             }
 
-            // Upload gambar menu
+            // Upload gambar menu (DEFINE variabel sebelum dipakai)
             $gambarMenuPath = null;
             if ($request->hasFile('gambar_menu')) {
                 $gambarMenuPath = $request->file('gambar_menu')->store('kuliners/menu', 'public');
@@ -47,14 +49,16 @@ class KulinerController extends Controller
 
             // Simpan data kuliner
             $kuliner = Kuliner::create([
-                'nama_restoran' => $request->nama_restoran,
-                'alamat' => $request->alamat,
-                'link_maps' => $request->link_maps,
-                'telepon' => $request->telepon,
-                'range_harga' => $request->range_harga,
-                'fasilitas' => $request->fasilitas,
-                'deskripsi_restoran' => $request->deskripsi_restoran,
-                'gambar_restoran' => $gambarRestoranPath,
+                'nama_restoran'       => $request->nama_restoran,
+                'alamat'              => $request->alamat,
+                'link_maps'           => $request->link_maps,
+                'telepon'             => $request->telepon,
+                'range_harga'         => $request->range_harga,
+                'fasilitas'           => $request->fasilitas,
+                'deskripsi_restoran'  => $request->deskripsi_restoran,
+                'gambar_restoran'     => $gambarRestoranPath,
+                'slug'                => Str::slug($request->nama_restoran) . '-' . Str::random(6),
+                'created_by'          => Auth::id(),
             ]);
 
             // Simpan data menu
@@ -63,11 +67,10 @@ class KulinerController extends Controller
                 'kategori_menu' => $request->kategori_menu,
                 'nama_menu' => $request->nama_menu,
                 'deskripsi_menu' => $request->deskripsi_menu,
-                'gambar_menu' => $gambarMenuPath,
+                'gambar_menu' => $gambarMenuPath, // sudah didefinisikan
             ]);
 
             return redirect()->route('produk.index')->with('success', 'Produk kuliner berhasil ditambahkan!');
-
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Terjadi kesalahan: ' . $e->getMessage()])->withInput();
         }

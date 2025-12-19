@@ -10,73 +10,48 @@
     <x-header-dashboard/>
 
     <div class="form-container detail-page">
-        <div class="form-header">
-            <x-btn-kembali url="{{ route('produk.index') }}" />
-            <h2>Detail Produk Event</h2>
-        </div>
+        <x-detail-header :url="route('produk.index')" title="Detail Produk Event" />
         
         <h3>Detail Produk</h3>
-        <div class="detail-gallery">
-            @if($product->main_image)
-            <div class="gallery-image-wrapper">
-                <img src="{{ asset('storage/' . $product->main_image) }}" alt="{{ $product->title }}" class="gallery-image">
-            </div>
-            @endif
-            
-            {{-- Gambar tambahan dari relasi images --}}
-            @if($product->images && $product->images->count() > 0)
-                @foreach($product->images as $image)
-                    @if(!$image->is_primary)
-                    <div class="gallery-image-wrapper">
-                        <img src="{{ asset('storage/' . $image->path) }}" alt="{{ $image->alt }}" class="gallery-image">
-                    </div>
-                    @endif
-                @endforeach
-            @endif
-        </div>
+        <x-detail-gallery 
+            :main="$product->main_image ? asset('storage/' . $product->main_image) : null"
+            :alt="$product->title"
+            :images="$product->images?->map(fn($i)=>['src'=>asset('storage/'.$i->path),'alt'=>$i->alt,'is_primary'=>$i->is_primary])"
+        />
 
         <div class="detail-data-grid">
-            <span class="detail-label">Nama Produk Event</span>
-            <span class="detail-value">{{ $product->title }}</span>
+            <x-detail-row label="Nama Produk Event">{{ $product->title }}</x-detail-row>
 
-            <span class="detail-label">Alamat</span>
-            <span class="detail-value">{{ $product->address }}</span>
+            <x-detail-row label="Alamat">{{ $product->address }}</x-detail-row>
 
             @if($product->maps_link)
-            <span class="detail-label">Link Google Maps</span>
-            <span class="detail-value link-value">
+            <x-detail-row label="Link Google Maps">
                 <a href="{{ $product->maps_link }}" target="_blank">{{ $product->maps_link }}</a>
-            </span>
+            </x-detail-row>
             @endif
 
             @if($product->phone)
-            <span class="detail-label">Nomor Telepon</span>
-            <span class="detail-value">{{ $product->phone }}</span>
+            <x-detail-row label="Nomor Telepon">{{ $product->phone }}</x-detail-row>
             @endif
 
             @if($product->venue)
-            <span class="detail-label">Tempat Event</span>
-            <span class="detail-value">{{ $product->venue }}</span>
+            <x-detail-row label="Tempat Event">{{ $product->venue }}</x-detail-row>
             @endif
 
             @if($product->organizer)
-            <span class="detail-label">Penyelenggara</span>
-            <span class="detail-value">{{ $product->organizer }}</span>
+            <x-detail-row label="Penyelenggara">{{ $product->organizer }}</x-detail-row>
             @endif
 
             @if($product->ticket_price)
-            <span class="detail-label">Harga Tiket</span>
-            <span class="detail-value">Rp {{ number_format($product->ticket_price, 0, ',', '.') }}</span>
+            <x-detail-row label="Harga Tiket">Rp {{ number_format($product->ticket_price, 0, ',', '.') }}</x-detail-row>
             @endif
             
             @if($product->terms)
-            <span class="detail-label">Ketentuan</span>
-            <span class="detail-value">{!! nl2br(e($product->terms)) !!}</span>
+            <x-detail-row label="Ketentuan">{!! nl2br(e($product->terms)) !!}</x-detail-row>
             @endif
 
             @if($product->facilities)
-            <span class="detail-label">Fasilitas</span>
-            <span class="detail-value">{!! nl2br(e($product->facilities)) !!}</span>
+            <x-detail-row label="Fasilitas">{!! nl2br(e($product->facilities)) !!}</x-detail-row>
             @endif
         </div>
         
@@ -93,7 +68,7 @@
         </div>
         
         <h3 class="detail-rute-header">Deskripsi Event</h3>
-        <p class="detail-description">{!! nl2br(e($product->description)) !!}</p>
+        <x-detail-description :content="nl2br(e($product->description))" />
     </div>
 </body>
 </html>

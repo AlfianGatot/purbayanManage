@@ -7,18 +7,21 @@ use App\Models\Kuliner;
 use App\Models\Event;
 use App\Models\Kerajinan;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Auth;
 
 class ProdukController extends Controller
 {
     public function index(Request $request)
     {
         $kategori = $request->get('kategori', 'all');
+        $uid = Auth::id();
+
         $products = collect();
 
-        // Load Tours (tanpa relasi mainImage dan images karena menggunakan kolom main_image)
+        // Tours milik user
         if ($kategori === 'all' || $kategori === 'tour') {
-            $tours = Tour::with(['routes']) // Hanya load routes
+            $tours = Tour::with(['routes'])
+                ->where('created_by', $uid)
                 ->latest()
                 ->get()
                 ->map(function ($tour) {
@@ -28,22 +31,34 @@ class ProdukController extends Controller
             $products = $products->merge($tours);
         }
 
-             // Load Kuliners (dengan relasi menus saja, karena gambar sudah di kolom gambar_restoran)
+        // Kuliner milik user
         if ($kategori === 'all' || $kategori === 'kuliner') {
-            $kuliner = Kuliner::with(['menus']) // Ganti dari images,mainImage ke menus
+            $kuliner = Kuliner::with(['menus'])
+                ->where('created_by', $uid)
                 ->latest()
                 ->get()
-                ->map(function ($kuliner) {
-                    $kuliner->kategori = 'kuliner';
-                    return $kuliner;
+                ->map(function ($item) {
+                    $item->kategori = 'kuliner';
+                    return $item;
                 });
             $products = $products->merge($kuliner);
         }
 
+        // Kerajinan milik user
+        if ($kategori === 'all' || $kategori === 'kerajinan') {
+            $crafts = Kerajinan::select('id','title','slug','description','main_image','created_at','created_by')
+                ->where('created_by', $uid)
+                ->latest()
+                ->get()
+                ->each(fn($m) => $m->kategori = 'kerajinan');
 
-        // Load Events (dengan relasi)
+            $products = $products->merge($crafts);
+        }
+
+        // Event milik user
         if ($kategori === 'all' || $kategori === 'event') {
             $events = Event::with(['images', 'mainImage'])
+                ->where('created_by', $uid)
                 ->latest()
                 ->get()
                 ->map(function ($event) {
@@ -51,18 +66,6 @@ class ProdukController extends Controller
                     return $event;
                 });
             $products = $products->merge($events);
-        }
-
-        // Load Kerajinans (dengan relasi)
-        if ($kategori === 'all' || $kategori === 'kerajinan') {
-            $kerajinan = Kerajinan::with(['images', 'mainImage'])
-                ->latest()
-                ->get()
-                ->map(function ($kerajinan) {
-                    $kerajinan->kategori = 'kerajinan';
-                    return $kerajinan;
-                });
-            $products = $products->merge($kerajinan);
         }
 
         $products = $products->sortByDesc('created_at');
@@ -75,16 +78,12 @@ class ProdukController extends Controller
         switch ($kategori) {
             case 'tour':
                 return redirect()->route('tour.show', $slug);
-                
             case 'kuliner':
                 return redirect()->route('kuliner.show', $slug);
-                
             case 'event':
                 return redirect()->route('event.show', $slug);
-                
             case 'kerajinan':
                 return redirect()->route('kerajinan.show', $slug);
-                
             default:
                 abort(404, 'Kategori tidak ditemukan');
         }

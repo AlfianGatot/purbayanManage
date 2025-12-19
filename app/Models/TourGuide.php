@@ -9,12 +9,15 @@ class TourGuide extends Model
 {
     use HasFactory;
 
+    protected $table = 'tour_guides';
+
     protected $fillable = [
-        'name',
-        'phone',
-        'bio',
-        'languages',
-        'photo_path',
+        'nama_lengkap',
+        'slug',
+        'asal_operator',
+        'telepon',
+        'keahlian',
+        'gambar_muka',
         'is_active',
         'created_by',
     ];

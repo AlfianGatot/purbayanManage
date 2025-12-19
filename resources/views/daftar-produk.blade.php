@@ -11,7 +11,6 @@
     <div class="form-container">
         <div class="form-header">
             <x-btn-kembali url="{{ route('dashboard') }}" />
-            <h2>Tambah Produk Tour Wisata</h2>
         </div>
         {{-- Error Messages --}}
         @if ($errors->any())
@@ -52,8 +51,8 @@
         </div>
         <!-- Product List -->
         <div class="product-grid">
-            @forelse ($products as $product)
-                <x-product-card :product="$product" :kategori="$product->kategori" />
+            @forelse ($products as $p)
+                <x-product-card :product="$p" :kategori="$p->kategori" />
             @empty
                 <div class="empty-state">
                     <p>Tidak ada produk ditemukan untuk kategori {{ $kategori }}</p>

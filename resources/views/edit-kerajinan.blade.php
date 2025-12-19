@@ -15,64 +15,39 @@
             <h2>Edit Produk Kerajinan Perak</h2>
         </div>
 
-        <form action="{{ route('kerajinan.update', 1) }}" method="POST" enctype="multipart/form-data" class="tour-form edit-form-flat">
+        <form action="{{ route('kerajinan.update', $kerajinan->slug) }}" method="POST" enctype="multipart/form-data" class="tour-form edit-form-flat">
             @csrf
             @method('PUT')
 
-            <div class="detail-gallery gallery-edit-mode">
-    
-                <x-form.gallery-image-editor 
-                    name="image_1" 
-                    src="images/gate_a.jpg" 
-                    id="tour_img_1" 
-                />
-                
-                <x-form.gallery-image-editor 
-                    name="image_2" 
-                    src="images/gate_b.jpg" 
-                    id="tour_img_2" 
-                />
-                
-                <x-form.gallery-image-editor 
-                    name="image_3" 
-                    src="images/gate_c.jpg" 
-                    id="tour_img_3" 
-                />
+            <h3 class="detail-rute-header">Gambar Produk</h3>
+            <div class="image-stack">
+                <div class="current-image">
+                    @if($kerajinan->main_image)
+                        <img src="{{ asset('storage/'.$kerajinan->main_image) }}" alt="{{ $kerajinan->title }}" class="stack-image">
+                        <p class="image-info">Gambar saat ini</p>
+                    @else
+                        <div class="no-image">Tidak ada gambar produk</div>
+                    @endif
+                </div>
+
+                <div class="file-upload full-width-upload">
+                    <x-form.file-upload name="main_image" label="Ganti Gambar Produk" />
+                </div>
             </div>
-            
-            <!-- ======================= SECTION 2: Detail Produk (Editable Flat Input) ======================= -->
+
             <div class="edit-data-grid">
-                <!-- Nama Produk -->
-                <x-form.input label="Nama Produk Kerajinan Perak" name="nama_produk" class="flat-input-display" value="Cincin Perak Mataram Series" />
-                
-                <!-- Alamat -->
-                <x-form.input label="Alamat" name="alamat" class="flat-input-display" value="Toko Perak Kotagede No. 12, Purbayan" />
-                
-                <!-- Link Maps -->
-                <x-form.input label="Link Google Maps" name="link_maps" class="flat-input-display" value="https://maps.app.goo.gl/PerakKotagede"/>
-                
-                <!-- Nomor Telepon -->
-                <x-form.input label="Nomor Telepon" name="telepon" class="flat-input-display" value="0813777888" />
+                <x-form.input label="Nama Produk Kerajinan Perak" name="nama_produk" class="flat-input-display" value="{{ old('nama_produk', $kerajinan->title) }}" />
+                <x-form.input label="Alamat" name="alamat" class="flat-input-display" value="{{ old('alamat', $kerajinan->address) }}" />
+                <x-form.input label="Link Google Maps" name="link_maps" class="flat-input-display" value="{{ old('link_maps', $kerajinan->maps_link) }}"/>
+                <x-form.input label="Nomor Telepon" name="telepon" class="flat-input-display" value="{{ old('telepon', $kerajinan->phone) }}" />
             </div>
 
-            <!-- ======================= SECTION 3: Ketentuan & Fasilitas (Editable Flat Input) ======================= -->
-            <!-- Kita gunakan textarea full width karena ini bukan grid 2 kolom -->
-            <x-form.textarea label="Ketentuan" name="ketentuan" class="standard-input" style="grid-column: 1 / -1; min-height: 100px;">
-Minimal pemesanan 5 buah. Waktu pengerjaan 7 hari.
-</x-form.textarea>
-
-            <x-form.textarea label="Fasilitas" name="fasilitas" class="standard-input" style="grid-column: 1 / -1; min-height: 100px;">
-Garansi seumur hidup untuk pembersihan, Kotak penyimpanan beludru.
-</x-form.textarea>
-            
-            <!-- ======================= SECTION 4: Deskripsi Produk (Editable Flat Input) ======================= -->
-            <x-form.textarea label="Deskripsi Produk Kerajinan Perak" name="deskripsi_produk" class="standard-input" style="grid-column: 1 / -1; min-height: 150px;">
-Cincin yang dibuat secara handmade oleh pengrajin Mataram dengan ukiran filigri yang halus.
-</x-form.textarea>
+            <x-form.textarea label="Ketentuan" name="ketentuan" class="standard-input" style="grid-column: 1 / -1; min-height: 100px;">{{ old('ketentuan', $kerajinan->terms) }}</x-form.textarea>
+            <x-form.textarea label="Fasilitas" name="fasilitas" class="standard-input" style="grid-column: 1 / -1; min-height: 100px;">{{ old('fasilitas', $kerajinan->facilities) }}</x-form.textarea>
+            <x-form.textarea label="Deskripsi Produk Kerajinan Perak" name="deskripsi_produk" class="standard-input" style="grid-column: 1 / -1; min-height: 150px;">{{ old('deskripsi_produk', $kerajinan->description) }}</x-form.textarea>
 
             <button type="submit" class="btn-submit">Simpan Perubahan</button>
         </form>
     </div>
-    
 </body>
 </html>

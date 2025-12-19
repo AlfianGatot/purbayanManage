@@ -10,10 +10,7 @@
     <x-header-dashboard/>
 
     <div class="form-container detail-page-edit">
-        <div class="form-header">
-            <x-btn-kembali url="{{ route('produk.show', ['kategori' => 'event', 'slug' => $event->slug]) }}" />
-            <h2>Edit Produk Event</h2>
-        </div>
+        <x-detail-header :url="route('produk.show', ['kategori' => 'event', 'slug' => $event->slug])" title="Edit Produk Event" />
 
         {{-- Error Messages --}}
         @if ($errors->any())
@@ -24,10 +21,25 @@
             </div>
         @endif
 
-        {{-- PERBAIKI FORM ACTION - Gunakan slug --}}
         <form action="{{ route('event.update', $event->slug) }}" method="POST" enctype="multipart/form-data" class="event-form edit-form-flat" id="eventEditForm">
             @csrf
             @method('PUT')
+
+            <h3 class="detail-rute-header">Gambar Utama</h3>
+            <div class="image-stack">
+                <div class="current-image">
+                    @if($event->main_image)
+                        <img src="{{ asset('storage/' . $event->main_image) }}" alt="{{ $event->title }}" class="stack-image">
+                        <p class="image-info">Gambar saat ini</p>
+                    @else
+                        <div class="no-image">Tidak ada gambar event</div>
+                    @endif
+                </div>
+
+                <div class="file-upload full-width-upload">
+                    <x-form.file-upload name="main_image" label="Ganti Gambar Utama" />
+                </div>
+            </div>
 
             {{-- Form fields --}}
             <x-form.input label="Nama Event" name="title" placeholder="Isi nama event..." value="{{ old('title', $event->title) }}" required />
@@ -58,14 +70,6 @@
             </div>
             
             <x-form.textarea label="Deskripsi Event" name="description" placeholder="Isi deskripsi event..." value="{{ old('description', $event->description) }}" required />
-            
-            <x-form.file-upload name="main_image" label="Gambar Utama" />
-            @if($event->main_image)
-                <div class="current-image">
-                    <p>Gambar saat ini:</p>
-                    <img src="{{ asset('storage/' . $event->main_image) }}" alt="{{ $event->title }}" style="max-width: 200px;">
-                </div>
-            @endif
 
             <button type="submit" class="btn-submit" id="eventSubmitBtn">Simpan Perubahan</button>
         </form>

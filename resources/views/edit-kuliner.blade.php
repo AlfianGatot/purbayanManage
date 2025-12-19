@@ -10,10 +10,7 @@
     <x-header-dashboard/>
 
     <div class="form-container detail-page-edit">
-        <div class="form-header">
-            <x-btn-kembali url="{{ route('kuliner.show', $kuliner->slug) }}" />
-            <h2>Edit Produk Kuliner</h2>
-        </div>
+        <x-detail-header :url="route('kuliner.show', $kuliner->slug)" title="Edit Produk Kuliner" />
 
         <!-- Tampilkan error validasi jika ada -->
         @if ($errors->any())
@@ -31,18 +28,20 @@
             @method('PUT')
 
             <!-- Gambar Restoran -->
-            <h3>Gambar Restoran</h3>
-            <div class="detail-gallery gallery-edit-mode">
-                @if($kuliner->gambar_restoran)
-                    <div class="current-image">
-                        <img src="{{ Storage::url($kuliner->gambar_restoran) }}" alt="{{ $kuliner->nama_restoran }}" class="gallery-image">
+            <h3 class="detail-rute-header">Gambar Restoran</h3>
+            <div class="image-stack">
+                <div class="current-image">
+                    @if($kuliner->gambar_restoran)
+                        <img src="{{ Storage::url($kuliner->gambar_restoran) }}" alt="{{ $kuliner->nama_restoran }}" class="stack-image">
                         <p class="image-info">Gambar saat ini</p>
-                    </div>
-                @else
-                    <div class="no-image">Tidak ada gambar restoran</div>
-                @endif
-                
-                <x-form.file-upload name="gambar_restoran" label="Ganti Gambar Restoran" />
+                    @else
+                        <div class="no-image">Tidak ada gambar restoran</div>
+                    @endif
+                </div>
+
+                <div class="file-upload full-width-upload">
+                    <x-form.file-upload name="gambar_restoran" label="Ganti Gambar Restoran" />
+                </div>
             </div>
             
             <!-- Detail Restoran -->
@@ -51,7 +50,7 @@
                     label="Nama Restoran" 
                     name="nama_restoran" 
                     class="flat-input-display" 
-                    value="{{ old('nama_restoran', $kuliner->nama_restoran) }}"
+                    :value="old('nama_restoran', $kuliner->nama_restoran)"
                     required
                 />
                 
@@ -59,7 +58,7 @@
                     label="Alamat" 
                     name="alamat" 
                     class="flat-input-display" 
-                    value="{{ old('alamat', $kuliner->alamat) }}"
+                    :value="old('alamat', $kuliner->alamat)"
                     required
                 />
                 
@@ -68,7 +67,7 @@
                     name="link_maps" 
                     type="url"
                     class="flat-input-display" 
-                    value="{{ old('link_maps', $kuliner->link_maps) }}"
+                    :value="old('link_maps', $kuliner->link_maps)"
                 />
                 
                 <x-form.input 
@@ -76,7 +75,7 @@
                     name="telepon" 
                     type="tel"
                     class="flat-input-display" 
-                    value="{{ old('telepon', $kuliner->telepon) }}"
+                    :value="old('telepon', $kuliner->telepon)"
                 />
             </div>
 
@@ -86,7 +85,7 @@
                     label="Range Harga" 
                     name="range_harga" 
                     class="flat-input-display" 
-                    value="{{ old('range_harga', $kuliner->range_harga) }}"
+                    :value="old('range_harga', $kuliner->range_harga)"
                 />
             </div>
             
@@ -94,23 +93,23 @@
                 label="Fasilitas" 
                 name="fasilitas" 
                 class="flat-input-display textarea-full-width"
-                value="{{ old('fasilitas', $kuliner->fasilitas) }}"
+                :value="old('fasilitas', $kuliner->fasilitas)"
             />
 
             <x-form.textarea 
                 label="Deskripsi Restoran" 
                 name="deskripsi_restoran" 
                 class="flat-input-display textarea-full-width"
-                value="{{ old('deskripsi_restoran', $kuliner->deskripsi_restoran) }}"
+                :value="old('deskripsi_restoran', $kuliner->deskripsi_restoran)"
                 required
             />
 
             <!-- Bagian Menu -->
-            <h3>Edit Menu Restoran</h3>
+            <h3 class="detail-rute-header">Edit Menu Restoran</h3>
             @forelse($kuliner->menus as $index => $menu)
                 <div class="menu-edit-section" data-menu-id="{{ $menu->id }}">
-                    <h4>Menu {{ $index + 1 }}</h4>
-                    
+                    <h4 class="section-subtitle">Menu {{ $index + 1 }}</h4>
+
                     <label>Pilih Kategori Menu</label>
                     <div class="kategori-menu-group">
                         <label>
@@ -128,43 +127,46 @@
                             Minuman
                         </label>
                     </div>
-                    
+
                     <div class="menu-input-fields">
                         <input type="hidden" name="menus[{{ $index }}][id]" value="{{ $menu->id }}">
-                        
+
                         <x-form.input 
                             label="Nama Menu" 
                             name="menus[{{ $index }}][nama_menu]" 
                             class="flat-input-display"
-                            value="{{ old("menus.{$index}.nama_menu", $menu->nama_menu) }}"
+                            :value="old('menus.'.$index.'.nama_menu', $menu->nama_menu)"
                             required
                         />
-                        
+
                         <x-form.textarea 
                             label="Deskripsi Menu" 
                             name="menus[{{ $index }}][deskripsi_menu]" 
                             class="flat-input-display textarea-full-width"
-                            value="{{ old("menus.{$index}.deskripsi_menu", $menu->deskripsi_menu) }}"
+                            :value="old('menus.'.$index.'.deskripsi_menu', $menu->deskripsi_menu)"
                             required
                         />
                     </div>
-                    
-                    <!-- Gambar Menu -->
-                    <h4>Gambar Menu</h4>
-                    @if($menu->gambar_menu)
+
+                    <h4 class="section-subtitle">Gambar Menu</h4>
+                    <div class="image-stack">
                         <div class="current-menu-image">
-                            <img src="{{ Storage::url($menu->gambar_menu) }}" alt="{{ $menu->nama_menu }}" class="menu-image-preview">
-                            <p class="image-info">Gambar menu saat ini</p>
+                            @if($menu->gambar_menu)
+                                <img src="{{ Storage::url($menu->gambar_menu) }}" alt="{{ $menu->nama_menu }}" class="stack-image">
+                                <p class="image-info">Gambar menu saat ini</p>
+                            @else
+                                <div class="no-image">Tidak ada gambar menu</div>
+                            @endif
                         </div>
-                    @else
-                        <div class="no-image">Tidak ada gambar menu</div>
-                    @endif
-                    
-                    <x-form.file-upload 
-                        name="menus[{{ $index }}][gambar_menu]" 
-                        label="Ganti Gambar Menu"
-                    />
-                    
+
+                        <div class="file-upload full-width-upload">
+                            <x-form.file-upload 
+                                name="menus[{{ $index }}][gambar_menu]" 
+                                label="Ganti Gambar Menu"
+                            />
+                        </div>
+                    </div>
+
                     @if(!$loop->last)
                         <hr class="menu-separator">
                     @endif
@@ -174,8 +176,10 @@
                     <p>Belum ada menu yang ditambahkan.</p>
                 </div>
             @endforelse
-            
-            <button type="submit" class="btn-submit">Simpan Perubahan</button>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">Simpan Perubahan</button>
+            </div>
         </form>
     </div>
 </body>

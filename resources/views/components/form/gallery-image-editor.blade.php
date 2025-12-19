@@ -1,6 +1,6 @@
 @props(['name', 'src', 'alt' => 'Gambar Produk', 'id'])
 
-<div class="gallery-image-wrapper" id="wrapper-{{ $id }}">
+<div class="gallery-image-wrapper image-editor" id="wrapper-{{ $id }}">
     
     <img src="{{ asset($src) }}" alt="{{ $alt }}" class="gallery-image" id="img-{{ $id }}">
     

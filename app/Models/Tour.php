@@ -80,4 +80,12 @@ class Tour extends Model
 
         return asset('images/placeholder.jpg');
     }
+
+    /**
+     * Gunakan kolom slug untuk route model binding
+     */
+    public function getRouteKeyName()
+    {
+        return 'slug';
+    }
 }

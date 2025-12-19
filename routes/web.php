@@ -50,8 +50,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/store', [TourController::class, 'store'])->name('store');
         Route::get('/{tour:slug}', [TourController::class, 'show'])->name('show');
         Route::get('/{tour:slug}/edit', [TourController::class, 'edit'])->name('edit');
-        Route::put('/{tour}', [TourController::class, 'update'])->name('update');
-        Route::delete('/{tour}', [TourController::class, 'destroy'])->name('destroy');
+        Route::match(['put','patch'],'/{tour:slug}', [TourController::class, 'update'])->name('update');
+        Route::delete('/{tour:slug}', [TourController::class, 'destroy'])->name('destroy');
     });
 
     // Kuliner Routes
@@ -64,51 +64,35 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{kuliner}', [KulinerController::class, 'destroy'])->name('destroy');
     });
 
-    // Event Routes
+    // Event Routes (perbaiki penamaan & binding)
     Route::prefix('event')->name('event.')->group(function () {
-        Route::get('/create', [EventController::class, 'create'])->name('event.create');
-        Route::post('/', [EventController::class, 'store'])->name('event.store');
-        Route::get('/{slug}', [EventController::class, 'show'])->name('event.show'); // TAMBAHKAN INI
-        Route::get('/{slug}/edit', [EventController::class, 'edit'])->name('event.edit');
-        
-        // PERBAIKI: Gunakan PUT/PATCH dengan slug binding
-        Route::put('/{slug}', [EventController::class, 'update'])->name('event.update');
-        Route::patch('/{slug}', [EventController::class, 'update'])->name('event.update.patch');
-        
-        Route::delete('/{slug}', [EventController::class, 'destroy'])->name('event.destroy');
+        Route::get('/create', [EventController::class, 'create'])->name('create');
+        Route::post('/', [EventController::class, 'store'])->name('store');
+        Route::get('/{event:slug}', [EventController::class, 'show'])->name('show');
+        Route::get('/{event:slug}/edit', [EventController::class, 'edit'])->name('edit');
+        Route::match(['put','patch'],'/{event:slug}', [EventController::class, 'update'])->name('update');
+        Route::delete('/{event:slug}', [EventController::class, 'destroy'])->name('destroy');
     });
 
-    // Kerajinan Routes
+    // Kerajinan (pakai slug)
     Route::prefix('kerajinan')->name('kerajinan.')->group(function () {
         Route::get('/create', [KerajinanController::class, 'create'])->name('create');
         Route::post('/store', [KerajinanController::class, 'store'])->name('store');
-        Route::get('/{kerajinan:slug}', [KerajinanController::class, 'show'])->name('show');
-        Route::get('/{kerajinan:slug}/edit', [KerajinanController::class, 'edit'])->name('edit');
-        Route::put('/{kerajinan}', [KerajinanController::class, 'update'])->name('update');
-        Route::delete('/{kerajinan}', [KerajinanController::class, 'destroy'])->name('destroy');
+        Route::get('/{slug}', [KerajinanController::class, 'show'])->name('show');
+        Route::get('/{slug}/edit', [KerajinanController::class, 'edit'])->name('edit');
+        Route::match(['put','patch'],'/{slug}', [KerajinanController::class, 'update'])->name('update');
+        Route::delete('/{slug}', [KerajinanController::class, 'destroy'])->name('destroy');
     });
 
-    // Tour Guide Routes
-    Route::get('/tourguide', [TourGuideController::class, 'index'])->name('tourguide.index');
-    Route::get('/tourguide/create', [TourGuideController::class, 'create'])->name('tourguide.create');
-    Route::post('/tourguide', [TourGuideController::class, 'store'])->name('tourguide.store');
-    Route::get('/tourguide/{tourguide}', [TourGuideController::class, 'show'])->name('tourguide.show');
-    Route::get('/tourguide/{tourguide}/edit', [TourGuideController::class, 'edit'])->name('tourguide.edit');
-    Route::put('/tourguide/{tourguide}', [TourGuideController::class, 'update'])->name('tourguide.update');
-    Route::delete('/tourguide/{tourguide}', [TourGuideController::class, 'destroy'])->name('tourguide.destroy');
-
-});
-
-// Routes untuk Produk (umum)
-Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
-Route::get('/produk/{kategori}/{slug}', [ProdukController::class, 'show'])->name('produk.show');
-
-// Routes untuk Event
-Route::prefix('event')->group(function () {
-    Route::get('/create', [EventController::class, 'create'])->name('event.create');
-    Route::post('/', [EventController::class, 'store'])->name('event.store');
-    Route::get('/{slug}', [EventController::class, 'show'])->name('event.show'); // TAMBAHKAN INI
-    Route::get('/{slug}/edit', [EventController::class, 'edit'])->name('event.edit');
-    Route::put('/{slug}', [EventController::class, 'update'])->name('event.update');
-    Route::delete('/{slug}', [EventController::class, 'destroy'])->name('event.destroy');
+    // Tour Guide Routes (rapikan + tambah route 'all')
+    Route::prefix('tourguide')->name('tourguide.')->group(function () {
+        Route::get('/', [TourGuideController::class, 'index'])->name('index');
+        Route::get('/all', [TourGuideController::class, 'all'])->name('all');
+        Route::get('/create', [TourGuideController::class, 'create'])->name('create');
+        Route::post('/', [TourGuideController::class, 'store'])->name('store');
+        Route::get('/{tourguide}', [TourGuideController::class, 'show'])->name('show');
+        Route::get('/{tourguide}/edit', [TourGuideController::class, 'edit'])->name('edit');
+        Route::put('/{tourguide}', [TourGuideController::class, 'update'])->name('update');
+        Route::delete('/{tourguide}', [TourGuideController::class, 'destroy'])->name('destroy');
+    });
 });

@@ -48,12 +48,12 @@
     <div class="quick-stats-container">
         <div class="stats-item">
             <span class="stats-label">Total Produk:</span>
-            <span class="stats-value stats-primary">12</span>
+            <span class="stats-value stats-primary">{{ $totalProduk ?? 0 }}</span>
         </div>
         <div class="stats-separator">|</div>
         <div class="stats-item">
             <span class="stats-label">Tour Guide Tersedia:</span>
-            <span class="stats-value stats-success">5</span>
+            <span class="stats-value stats-success">{{ $tourGuideTersedia ?? 0 }}</span>
         </div>
     </div>
     </body>

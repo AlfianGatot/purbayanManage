@@ -1,185 +1,138 @@
-{{-- filepath: resources/views/components/tour-rute.blade.php --}}
-
 @props([
-    'status' => '',
-    'index' => 0,
-    'canDelete' => true,
-    'place' => '',
-    'description' => '',
-    'duration' => ''
+    // baseName digunakan agar bisa dipakai di create/edit:
+    // misal: name="rute" -> rute[0][tempat], rute[1][deskripsi], dst.
+    'name' => 'rute',
+    'routes' => collect(), // Illuminate\Support\Collection dari DB untuk prefilling
 ])
 
-<div class="rute-item" data-index="{{ $index }}">
-    {{-- Status untuk tampilan visual --}}
-    <div class="rute-header">
-        <h4 class="rute-status">{{ $status }}</h4>
-        @if($canDelete && $status !== 'Mulai' && $status !== 'Selesai')
-            <button type="button" class="btn-delete-rute" onclick="deleteRoute({ $index })">
+@php
+    // helper untuk old() di array: rute[0][tempat] -> rute.0.tempat
+    $old = function($index, $field, $default = null) use ($name) {
+        $dot = preg_replace('/\[(\w+)\]/', '.$1', "{$name}[{$index}][{$field}]");
+        return old($dot, $default);
+    };
+
+    $count = $routes->count();
+@endphp
+
+<div class="tour-route" id="rute-container">
+    <h2>Rute Perjalanan</h2>
+    
+    @if($count > 0)
+        @foreach($routes as $idx => $route)
+            @if($route->id)
+                <input type="hidden" name="{{ $name }}[{{ $idx }}][id]" value="{{ $route->id }}">
+            @endif
+            <div class="rute-item" data-index="{{ $idx }}" data-status="{{ $route->status ?? ($idx === 0 ? 'Mulai' : ($idx === ($count-1) ? 'Selesai' : 'Point')) }}">
+                <div class="rute-header">
+                    <h4 class="rute-status">{{ $route->status ?? ($idx === 0 ? 'Mulai' : ($idx === ($count-1) ? 'Selesai' : 'Point '.($idx))) }}</h4>
+                    @if($idx > 0 && $idx < ($count-1))
+                        <button type="button" class="btn-delete-rute" onclick="deleteRoute({{ $idx }})">
+                            <span class="delete-icon">×</span>
+                        </button>
+                    @endif
+                </div>
+                <div class="rute-inputs">
+                    <div class="input-group">
+                        <label for="{{ $name }}_{{ $idx }}_tempat">Nama Tempat</label>
+                        <input type="text" id="{{ $name }}_{{ $idx }}_tempat" name="{{ $name }}[{{ $idx }}][tempat]" class="standard-input"
+                               placeholder="Isi nama tempat disini..." value="{{ $old($idx,'tempat', $route->place ?? '') }}" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="{{ $name }}_{{ $idx }}_deskripsi">Deskripsi Perjalanan</label>
+                        <textarea id="{{ $name }}_{{ $idx }}_deskripsi" name="{{ $name }}[{{ $idx }}][deskripsi]" class="standard-textarea"
+                                  placeholder="Deskripsi Perjalanan" rows="2">{{ $old($idx,'deskripsi', $route->description ?? '') }}</textarea>
+                    </div>
+                    <div class="input-group">
+                        <label for="{{ $name }}_{{ $idx }}_durasi">Durasi</label>
+                        <input type="text" id="{{ $name }}_{{ $idx }}_durasi" name="{{ $name }}[{{ $idx }}][durasi]" class="standard-input"
+                               placeholder="Isi durasi waktu perjalanan disini..." value="{{ $old($idx,'durasi', $route->duration ?? '') }}">
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    @else
+    <div class="rute-item" data-index="0" data-status="Mulai">
+        <div class="rute-header">
+            <h4 class="rute-status">Mulai</h4>
+        </div>
+        <div class="rute-inputs">
+            <div class="input-group">
+                <label for="{{ $name }}_0_tempat">Nama Tempat</label>
+                  <input type="text" id="{{ $name }}_0_tempat" name="{{ $name }}[0][tempat]" class="standard-input"
+                      placeholder="Isi nama tempat disini..." value="{{ $old(0,'tempat','') }}" required>
+            </div>
+            <div class="input-group">
+                <label for="{{ $name }}_0_deskripsi">Deskripsi Perjalanan</label>
+                <textarea id="{{ $name }}_0_deskripsi" name="{{ $name }}[0][deskripsi]" class="standard-textarea"
+                          placeholder="Deskripsi Perjalanan" rows="2">{{ $old(0,'deskripsi','') }}</textarea>
+            </div>
+            <div class="input-group">
+                <label for="{{ $name }}_0_durasi">Durasi</label>
+                  <input type="text" id="{{ $name }}_0_durasi" name="{{ $name }}[0][durasi]" class="standard-input"
+                      placeholder="Isi durasi waktu perjalanan disini..." value="{{ $old(0,'durasi','') }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="rute-item" data-index="1" data-status="1">
+        <div class="rute-header">
+            <h4 class="rute-status">Point 1</h4>
+            {{-- Tombol Hapus menggunakan karakter '×' --}}
+            <button type="button" class="btn-delete-rute" onclick="deleteRoute(1)">
                 <span class="delete-icon">×</span>
             </button>
-        @endif
-    </div>
-    
-    {{-- Input data rute --}}
-    <div class="rute-inputs">
-        <div class="input-group">
-            <label for="rute_{{ $index }}_tempat">Nama Tempat</label>
-            <input 
-                type="text" 
-                id="rute_{{ $index }}_tempat" 
-                name="rute[{{ $index }}][tempat]" 
-                class="standard-input" 
-                placeholder="Isi nama tempat..."
-                value="{{ old('rute.'.$index.'.tempat', $place) }}"
-                required
-            >
         </div>
-        
-        <div class="input-group">
-            <label for="rute_{{ $index }}_deskripsi">Deskripsi Perjalanan</label>
-            <textarea 
-                id="rute_{{ $index }}_deskripsi" 
-                name="rute[{{ $index }}][deskripsi]" 
-                class="standard-textarea" 
-                placeholder="Isi deskripsi perjalanan..."
-                rows="3"
-            >{{ old('rute.'.$index.'.deskripsi', $description) }}</textarea>
-        </div>
-        
-        <div class="input-group">
-            <label for="rute_{{ $index }}_durasi">Durasi</label>
-            <input 
-                type="text" 
-                id="rute_{{ $index }}_durasi" 
-                name="rute[{{ $index }}][durasi]" 
-                class="standard-input" 
-                placeholder="Misal: 15 menit, 1 jam"
-                value="{{ old('rute.'.$index.'.durasi', $duration) }}"
-            >
+        <div class="rute-inputs">
+            <div class="input-group">
+                <label for="{{ $name }}_1_tempat">Nama Tempat</label>
+                  <input type="text" id="{{ $name }}_1_tempat" name="{{ $name }}[1][tempat]" class="standard-input"
+                      placeholder="Isi nama tempat disini..." value="{{ $old(1,'tempat','') }}" required>
+            </div>
+            <div class="input-group">
+                <label for="{{ $name }}_1_deskripsi">Deskripsi Perjalanan</label>
+                <textarea id="{{ $name }}_1_deskripsi" name="{{ $name }}[1][deskripsi]" class="standard-textarea"
+                          placeholder="Deskripsi Perjalanan" rows="2">{{ $old(1,'deskripsi','') }}</textarea>
+            </div>
+            <div class="input-group">
+                <label for="{{ $name }}_1_durasi">Durasi</label>
+                  <input type="text" id="{{ $name }}_1_durasi" name="{{ $name }}[1][durasi]" class="standard-input"
+                      placeholder="Isi durasi waktu perjalanan disini..." value="{{ $old(1,'durasi','') }}">
+            </div>
         </div>
     </div>
+
+    <div class="rute-item" data-index="2" data-status="Selesai">
+        <div class="rute-header">
+            <h4 class="rute-status">Selesai</h4>
+        </div>
+        <div class="rute-inputs">
+            <div class="input-group">
+                <label for="{{ $name }}_2_tempat">Nama Tempat</label>
+                  <input type="text" id="{{ $name }}_2_tempat" name="{{ $name }}[2][tempat]" class="standard-input"
+                      placeholder="Isi nama tempat disini..." value="{{ $old(2,'tempat','') }}" required>
+            </div>
+            <div class="input-group">
+                <label for="{{ $name }}_2_deskripsi">Deskripsi Perjalanan</label>
+                <textarea id="{{ $name }}_2_deskripsi" name="{{ $name }}[2][deskripsi]" class="standard-textarea"
+                          placeholder="Deskripsi Perjalanan" rows="2">{{ $old(2,'deskripsi','') }}</textarea>
+            </div>
+            <div class="input-group">
+                <label for="{{ $name }}_2_durasi">Durasi</label>
+                  <input type="text" id="{{ $name }}_2_durasi" name="{{ $name }}[2][durasi]" class="standard-input"
+                      placeholder="Isi durasi waktu perjalanan disini..." value="{{ $old(2,'durasi','') }}">
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <button type="button" class="btn-tambah-rute" id="btn-tambah-rute">
+        Tambahkan Rute <span class="plus-icon">+</span>
+    </button>
 </div>
 
-<style>
-    .rute-item {
-        display: grid;
-        grid-template-columns: 1fr 1fr auto;
-        gap: 1rem;
-        align-items: start;
-        margin-bottom: 1rem;
-        padding: 1rem;
-        background: white;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        border-left: 4px solid #e5e7eb;
-        transition: all 0.3s ease;
-    }
 
-    .rute-item:hover {
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-    }
 
-    .rute-status {
-        padding: 0.5rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        text-align: center;
-        white-space: nowrap;
-        align-self: start;
-    }
-
-    .status-mulai {
-        background: linear-gradient(135deg, #dcfce7, #bbf7d0);
-        color: #166534;
-        border: 2px solid #22c55e;
-    }
-
-    .rute-item:has(.status-mulai) {
-        border-left-color: #22c55e;
-    }
-
-    .status-selesai {
-        background: linear-gradient(135deg, #fef3c7, #fde68a);
-        color: #92400e;
-        border: 2px solid #f59e0b;
-    }
-
-    .rute-item:has(.status-selesai) {
-        border-left-color: #f59e0b;
-    }
-
-    .status-point1,
-    .status-point2,
-    .status-point3,
-    .status-point4,
-    .status-point5,
-    .status-point6,
-    .status-point7,
-    .status-point8,
-    .status-point9 {
-        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-        color: #1e40af;
-        border: 2px solid #3b82f6;
-    }
-
-    .rute-item:has([class*="status-point"]) {
-        border-left-color: #3b82f6;
-    }
-
-    .rute-inputs {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 0.5rem;
-    }
-
-    .rute-inputs input {
-        padding: 0.75rem;
-        border: 2px solid #e5e7eb;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        transition: border-color 0.2s ease;
-    }
-
-    .rute-inputs input:focus {
-        outline: none;
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-    }
-
-    .rute-tempat {
-        font-weight: 600;
-    }
-
-    .btn-hapus-rute {
-        background-color: #ef4444;
-        color: white;
-        border: none;
-        border-radius: 50%;
-        width: 36px;
-        height: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        align-self: start;
-    }
-
-    .btn-hapus-rute:hover {
-        background-color: #dc2626;
-        transform: scale(1.1);
-    }
-
-    @media (max-width: 768px) {
-        .rute-item {
-            grid-template-columns: 1fr;
-            gap: 0.75rem;
-        }
-        
-        .rute-status {
-            justify-self: start;
-        }
-    }
-</style>
+@push('scripts')
+<script src="{{ asset('js/tour-rute.js') }}"></script>
+@endpush

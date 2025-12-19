@@ -9,51 +9,45 @@
 <body class="form-body">
     <x-header-dashboard/>
 
+    @php
+        $img = $kerajinan->main_image ? asset('storage/'.$kerajinan->main_image) : asset('images/default.jpg');
+        $price = $kerajinan->price !== null ? number_format($kerajinan->price, 2, ',', '.') : '-';
+    @endphp
+
     <div class="form-container detail-page">
-        <div class="form-header">
-            <x-btn-kembali url="{{ route('produk.index') }}" />
-            <h2>Detail Produk Kerajinan Perak</h2>
-        </div>
+        <x-detail-header :url="route('produk.index', ['kategori' => 'kerajinan'])" title="Detail Produk Kerajinan Perak" />
         
-        <h3>Detail Produk</h3>
-        <div class="detail-gallery">
-            <div class="gallery-image-wrapper">
-                <img src="{{ asset('images/craft_a.jpg') }}" alt="Kerajinan 1" class="gallery-image">
-            </div>
-            <div class="gallery-image-wrapper">
-                <img src="{{ asset('images/craft_b.jpg') }}" alt="Kerajinan 2" class="gallery-image">
-            </div>
-            <div class="gallery-image-wrapper">
-                <img src="{{ asset('images/craft_c.jpg') }}" alt="Kerajinan 3" class="gallery-image">
-            </div>
-        </div>
+        <h3>{{ $kerajinan->title }}</h3>
+
+        <x-detail-gallery :main="$img" :alt="$kerajinan->title" />
 
         <div class="detail-data-grid">
-            <span class="detail-label">Nama Produk Kerajinan Perak</span>
-            <span class="detail-value">Cincin Perak Mataram Series</span>
+            <x-detail-row label="Nama Produk">{{ $kerajinan->title }}</x-detail-row>
 
-            <span class="detail-label">Alamat</span>
-            <span class="detail-value">Toko Perak Kotagede No. 12, Purbayan</span>
+            <x-detail-row label="Alamat">{{ $kerajinan->address }}</x-detail-row>
+                @if($kerajinan->maps_link)
+                    <x-detail-row label="Link Google Maps">
+                        <a href="{{ $kerajinan->maps_link }}" target="_blank" rel="noopener">{{ $kerajinan->maps_link }}</a>
+                    </x-detail-row>
+                @else
+                @endif
+   
 
-            <span class="detail-label">Link Google Maps</span>
-            <span class="detail-value link-value">https://maps.app.goo.gl/PerakKotagede...</span>
+            <x-detail-row label="Nomor Telepon">{{ $kerajinan->phone ?? '-' }}</x-detail-row>
 
-            <span class="detail-label">Nomor Telepon</span>
-            <span class="detail-value">0813777888</span>
+            <x-detail-row label="Material">{{ $kerajinan->material ?? '-' }}</x-detail-row>
+
+            <x-detail-row label="Harga">Rp {{ $price }}</x-detail-row>
         </div>
         
         <h3 class="detail-rute-header">Ketentuan dan Fasilitas</h3>
         
         <div class="detail-data-grid">
-            <span class="detail-label">Ketentuan</span>
-            <span class="detail-value">Minimal pemesanan 5 buah. Waktu pengerjaan 7 hari.</span>
-            
-            <span class="detail-label">Fasilitas</span>
-            <span class="detail-value">Garansi seumur hidup untuk pembersihan, Kotak penyimpanan beludru.</span>
+            <x-detail-row label="Ketentuan">{{ $kerajinan->terms ?? '-' }}</x-detail-row>
+            <x-detail-row label="Fasilitas">{{ $kerajinan->facilities ?? '-' }}</x-detail-row>
         </div>
         
-        <span class="detail-label">Deskripsi Produk Kerajinan Perak</span>
-        <p class="detail-description">Cincin yang dibuat secara handmade oleh pengrajin Mataram dengan ukiran filigri yang halus. Setiap cincin memiliki sertifikat keaslian dan kotak eksklusif.</p>
+        <x-detail-description label="Deskripsi Produk" :content="$kerajinan->description" />
     </div>
 </body>
 </html>

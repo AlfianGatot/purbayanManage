@@ -1,7 +1,3 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 /* --- CSS Reset Global --- */
 * {
     box-sizing: border-box;
@@ -205,6 +201,69 @@ body {
     color: #333;
 }
 
+/* Perbaikan tampilan mobile agar judul tidak menabrak tombol kembali */
+@media (max-width: 480px) {
+    .kategori-header-content {
+        flex-direction: column;
+        align-items: flex-start; /* tombol kembali tetap kiri */
+        height: auto; /* biar konten bisa bertambah tinggi */
+    }
+    .kategori-header-content h2 {
+        position: static; /* hilangkan posisi absolut */
+        transform: none;  /* hilangkan transform */
+        width: 100%;
+        margin-top: 8px;  /* beri jarak dari tombol kembali */
+        text-align: center; /* tetap tampil di tengah secara visual */
+    }
+}
+/* ======================================================= */
+/* === STYLING UNTUK FILTER KATEGORI (Semua, Tour, Kuliner) === */
+/* ======================================================= */
+
+.filter-kategori {
+    display: flex; /* Menyusun tombol secara horizontal */
+    flex-wrap: wrap; /* Memastikan tombol pindah baris jika layar kecil */
+    gap: 10px; /* Jarak antar tombol */
+    margin-bottom: 20px; /* Jarak dari konten di bawahnya */
+    padding: 10px 0;
+    border-bottom: 1px solid #ddd; /* Garis bawah pemisah */
+}
+
+.filter-kategori .btn {
+    /* Mengubah link <a> menjadi tampilan tombol */
+    display: inline-block;
+    padding: 8px 15px;
+    font-size: 0.9em;
+    font-weight: 500;
+    text-decoration: none; /* Menghilangkan garis bawah link */
+    border-radius: 20px; /* Bentuk tombol pill/oval */
+    transition: all 0.3s ease;
+    cursor: pointer;
+    
+    /* Gaya Default (Tidak Aktif) */
+    background-color: #f0f0f0; /* Latar belakang abu-abu terang */
+    color: #555; /* Warna teks abu-abu gelap */
+    border: 1px solid #ccc;
+}
+
+.filter-kategori .btn:hover {
+    background-color: #e5e5e5;
+    color: #333;
+}
+
+/* Gaya Tombol Aktif */
+.filter-kategori .btn.active {
+    /* Menggunakan warna merah gelap yang konsisten dengan tema Anda */
+    background-color: #a00000; 
+    color: white; 
+    border-color: #a00000;
+    font-weight: 600;
+}
+
+.filter-kategori .btn.active:hover {
+    background-color: #8c0000; /* Sedikit lebih gelap saat hover */
+}
+
 /* --- Tombol Kembali --- */
 .btn-kembali {
     display: inline-flex;
@@ -312,6 +371,7 @@ body {
     border-radius: 4px;
     box-sizing: border-box;
     font-size: 16px;
+    font-family: inherit; /* Samakan font input & textarea */
     margin-bottom: 5px; 
 }
 
@@ -334,6 +394,59 @@ body {
     font-size: 14px;
     margin-top: -5px;
     margin-bottom: 15px;
+}
+
+/* --- File Upload (Komponen) --- */
+.file-upload-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 160px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin: 10px 0 20px;
+}
+.file-upload-box:hover {
+    border-color: #bbb;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+}
+.hidden-file-input {
+    display: none;
+}
+.file-upload-content {
+    text-align: center;
+    color: #666;
+}
+.file-upload-content .upload-icon {
+    display: inline-block;
+    background-color: #f7f7f7;
+    border: 1px solid #ddd;
+    color: #333;
+    padding: 10px 18px;
+    border-radius: 999px; /* pill */
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+.file-upload-content p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+    .file-upload-box {
+        min-height: 140px;
+        border-radius: 10px;
+    }
+    .file-upload-content .upload-icon {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
 }
 
 /* --- Ketentuan Produk Grid (BARU) --- */
@@ -363,147 +476,7 @@ body {
     z-index: 2; 
 }
 
-/* --- Rute Perjalanan Styling (Dipertahankan) --- */
-#rute-container {
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-bottom: 20px;
-}
 
-.rute-row {
-    display: flex;
-    align-items: stretch;
-    border-bottom: 1px solid #ddd;
-}
-
-.rute-row:last-child {
-    border-bottom: none;
-}
-
-.rute-status {
-    flex-shrink: 0;
-    width: 100px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: white;
-    font-weight: bold;
-    padding: 10px 0;
-}
-
-/* Warna Status Rute */
-.status-mulai { background-color: #AA0000; }
-.status-selesai { background-color: #AA0000; }
-.status-1, .status-2, .status-3, .status-4, .status-5, .status-new-route { background-color: #b74f4f; } 
-
-.rute-row input {
-    flex-grow: 1;
-    border: none;
-    border-right: 1px solid #eee;
-    padding: 15px;
-    margin: 0;
-    border-radius: 0;
-}
-
-.rute-row input:last-of-type {
-    border-right: none;
-}
-
-.btn-hapus-rute {
-    flex-shrink: 0;
-    width: 50px;
-    background-color: #AA0000;
-    color: white;
-    border: none;
-    cursor: pointer;
-    font-size: 18px;
-    transition: background-color 0.2s;
-}
-
-.btn-hapus-rute:hover {
-    background-color: #cc0000;
-}
-
-.trash-icon {
-    font-size: 18px;
-}
-
-/* --- Tombol Tambah Rute --- */
-.btn-tambah-rute {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: white;
-    color: #AA0000;
-    border: 1px solid #AA0000;
-    padding: 10px 20px;
-    border-radius: 4px;
-    font-weight: bold;
-    cursor: pointer;
-    width: 200px;
-    margin-bottom: 30px;
-    transition: background-color 0.2s;
-}
-
-.btn-tambah-rute:hover {
-    background-color: #f7e3e3;
-}
-
-.plus-icon {
-    font-size: 20px;
-    margin-left: 8px;
-}
-
-/* --- File Upload Box --- */
-.file-upload-box {
-    border: 2px dashed #ccc;
-    border-radius: 8px;
-    padding: 50px 20px;
-    text-align: center;
-    cursor: pointer;
-    background-color: white;
-    transition: border-color 0.2s;
-}
-
-.file-upload-box:hover {
-    border-color: #AA0000;
-}
-
-.file-upload-content {
-    color: #888;
-}
-
-.upload-icon {
-    display: block;
-    color: #AA0000;
-    font-size: 16px;
-    font-weight: bold;
-    margin-bottom: 5px;
-}
-
-.hidden-file-input {
-    display: none;
-}
-
-/* --- Submit Button --- */
-.btn-submit {
-    background-color: #AA0000;
-    color: white;
-    border: none;
-    padding: 15px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 18px;
-    font-weight: bold;
-    width: 100%;
-    margin-top: 30px;
-    transition: background-color 0.2s;
-}
-
-.btn-submit:hover {
-    background-color: #cc0000;
-}
 
 /* --- Durasi Event Styling (BARU) --- */
 .event-duration-box {
@@ -692,22 +665,42 @@ body {
 /* --- Galeri Gambar --- */
 .detail-gallery {
     display: grid;
-    grid-template-columns: repeat(3, 1fr); /* 3 kolom gambar */
-    gap: 15px;
+    width: 100%; /* samakan panjang dengan field form */
+    grid-template-columns: repeat(2, 1fr); /* gambar lebih besar: 2 kolom */
+    gap: 16px;
     margin-bottom: 30px;
+}
+
+.detail-gallery > .gallery-image-wrapper:first-child {
+    grid-column: 1 / -1; /* gambar utama melebar penuh */
 }
 
 .gallery-image-wrapper {
     overflow: hidden;
-    border-radius: 6px;
-    height: 150px;
+    border-radius: 8px;
     position: relative;
+    width: 100%;
+    height: 280px; /* pastikan gambar memenuhi box tanpa gepeng */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 
 .gallery-image {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: cover; /* cegah gambar gepeng */
+    display: block;
+}
+
+/* Gallery image editor (hindari crop/zoom) */
+.image-editor .gallery-image {
+    object-fit: contain; /* jangan nge-zoom, tampilkan utuh */
+    background-color: #f7f7f7; /* bar letterbox yang rapi */
+}
+
+/* Detail gallery gunakan aturan sama seperti editor (tanpa zoom) */
+.detail-gallery .gallery-image {
+    object-fit: contain;
+    background-color: #f7f7f7;
 }
 
 /* --- Detail Data Grid (Label & Nilai) --- */
@@ -955,6 +948,8 @@ body {
 .btn-submit.btn-simpan {
     width: 100%;
     margin-top: 0;
+        background-color: #AA0000;
+    color: white;
 }
 
 .header-with-button {
@@ -1111,6 +1106,36 @@ body {
     
     /* Memastikan label rata dengan baris input */
     align-self: center !important; 
+}
+
+/* Stacking layout for edit-tour: labels above inputs */
+.edit-form-flat .edit-data-grid {
+    display: grid;
+    grid-template-columns: 1fr; /* stack all fields */
+    gap: 14px 16px;
+}
+.edit-form-flat .edit-data-grid label {
+    display: block;
+    margin: 16px 0 6px 0;
+}
+.edit-form-flat .edit-data-grid .standard-input,
+.edit-form-flat .edit-data-grid .flat-input-display {
+    width: 100%;
+    display: block;
+}
+
+/* Keep kapasitas & durasi inline */
+.edit-form-flat .ketentuan-inline-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+.edit-form-flat .ketentuan-inline-group .input-group-icon label {
+    display: block;
+    margin: 16px 0 6px 0;
+}
+.edit-form-flat .ketentuan-inline-group .standard-input {
+    width: 100%;
 }
 
 /* Style Input/Textarea yang Flat dan Editable */
@@ -1435,7 +1460,7 @@ body {
         padding-bottom: 5px;
     }
     .detail-gallery {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr; /* tetap satu kolom di mobile */
     }
     .detail-rute-row {
         flex-direction: column;
@@ -1534,80 +1559,52 @@ body {
         padding: 30px;
     }
 }
-/* --- Detail Rute Container --- */
-.detail-rute-view {
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-bottom: 30px;
-    background-color: white;
-}
 
-/* --- Detail Rute Row (Display) --- */
-.detail-rute-row {
-    display: flex;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid #eee;
-}
-
-.detail-rute-row:last-child {
-    border-bottom: none;
-}
-
-/* Kolom Status/Index (Sama dengan form input) */
-.detail-rute-status {
-    flex-shrink: 0;
-    width: 100px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: white;
-    font-weight: bold;
-    padding: 10px 0;
-    /* Ambil warna dari styling form, tapi pastikan background-color diatur */
-}
-
-/* Warna Status Display */
-.status-display.status-mulai { background-color: #AA0000; }
-.status-display.status-selesai { background-color: #AA0000; }
-.status-display.status-step { background-color: #b74f4f; } /* Untuk index 1, 2, 3... */
-
-
-/* Kolom Info (Tempat & Durasi) */
-.detail-rute-info {
-    flex-shrink: 0;
-    width: 30%; /* Berikan lebar yang cukup */
-    padding: 0 15px;
-    font-weight: bold;
-    color: #333;
-}
-
-.detail-rute-place {
-    display: block;
-}
-
-.detail-rute-duration {
-    font-weight: normal;
-    font-size: 14px;
-    color: #666;
-}
-
-/* Kolom Deskripsi */
-.detail-rute-description {
-    flex-grow: 1;
-    padding-right: 15px;
-    color: #555;
-    font-size: 14px;
-}
 
 /* --- Layar Mobile Menengah / Listing (max-width: 600px) --- */
 @media (max-width: 600px) {
+    /* Form inputs: samakan layout dengan field Harga (full-width, stacked) */
+    .tour-form label,
+    .kerajinan-form label,
+    .kuliner-form label,
+    .event-form label {
+        display: block;
+        margin: 16px 0 6px 0; /* konsisten seperti Harga */
+    }
+    .tour-form .standard-input,
+    .kerajinan-form .standard-input,
+    .kuliner-form .standard-input,
+    .event-form .standard-input {
+        width: 100%;
+        font-size: 16px; /* konsisten dengan Harga */
+        padding: 10px 15px; /* pastikan kenyamanan tap */
+        display: block; /* pastikan tidak inline */
+        float: none;    /* hilangkan kemungkinan float */
+    }
+    /* Jika ada kontainer ber-grid di dalam form, jadikan satu kolom di mobile */
+    .tour-form .grid,
+    .kerajinan-form .grid,
+    .kuliner-form .grid,
+    .event-form .grid {
+        grid-template-columns: 1fr !important;
+    }
+    .tour-form textarea.standard-input,
+    .kerajinan-form textarea.standard-input,
+    .kuliner-form textarea.standard-input,
+    .event-form textarea.standard-input {
+        min-height: 100px;
+        resize: vertical;
+    }
+    /* Beri ruang bawah agar tombol submit tidak terlalu dekat di mobile */
+    .form-container .btn-submit {
+        margin-top: 20px;
+    }
     /* Product Listing Card */
     .product-card-listing {
         flex-direction: column;
         align-items: flex-start;
         padding: 15px;
+        position: relative; /* anchor for bottom-right actions */
     }
     .card-image-wrapper {
         width: 100%;
@@ -1618,6 +1615,19 @@ body {
     .card-content-area {
         flex-direction: column;
         align-items: flex-start;
+    }
+    /* Keep detail button visible while actions sit bottom-right */
+    .card-footer-action {
+        display: flex;
+        align-items: center;
+    }
+    .card-actions-right {
+        position: absolute;
+        right: 15px;
+        bottom: 15px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
     }
     .card-actions {
         margin-top: 15px;
@@ -1695,5 +1705,239 @@ body {
     .card-icon {
         font-size: 40px;
     }
+}
+
+/* Edit Kuliner */
+.detail-page-edit {
+    max-width: 980px;
+    margin: 0 auto;
+    padding-top: 16px; /* Beri jarak dari header ke tombol kembali */
+}
+
+.gallery-edit-mode {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.current-image,
+.current-menu-image {
+  display: inline-block;
+}
+
+.gallery-edit-mode .gallery-image,
+.gallery-edit-mode .menu-image-preview {
+    width: 100%;
+    max-width: 220px;      /* batasi lebar gambar hanya di edit mode */
+    height: auto;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.image-info {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #666;
+}
+
+/* Grid field edit */
+.edit-data-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+  margin-top: 18px;
+}
+
+.edit-data-grid.grid-small {
+  grid-template-columns: 1fr;
+}
+
+/* Section menu */
+.menu-edit-section {
+  padding: 14px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  background: #fafafa;
+}
+
+.kategori-menu-group {
+  display: flex;
+  gap: 16px;
+  margin: 8px 0 12px;
+}
+
+.menu-input-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+
+.menu-separator {
+  border: none;
+  border-top: 1px solid #eee;
+  margin: 16px 0 0;
+}
+
+/* File upload komponen agar sejajar */
+
+
+/* Layout vertical untuk gambar + upload */
+.image-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* Gambar dibatasi agar rapi */
+.stack-image {
+  width: 100%;
+ /* batas lebar */
+  height: 100%;
+  max-height: 400px;
+  border-radius: 8px;
+
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+/* Upload lebar sama dengan tombol submit */
+.full-width-upload {
+  width: 100%;
+        /* samakan dengan stack-image dan tombol */
+}
+
+.btn-submit {
+  display: inline-block;
+  width: 100%;
+  padding: 12px 16px;
+    background-color: #AA0000;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.btn-submit:hover {
+    background-color: #8c0000;
+}
+
+/* Detail edit */
+.detail-page-edit { max-width: 980px; margin: 0 auto; padding-top: 16px; }
+.image-info { margin-top: 6px; font-size: 12px; color: #666; }
+.no-image { padding: 16px; background: #f4f4f4; border: 1px dashed #ddd; border-radius: 8px; }
+
+/* Section menu */
+.menu-edit-section { padding: 14px; border: 1px solid #eee; border-radius: 8px; margin-bottom: 16px; background: #fafafa; }
+.kategori-menu-group { display: flex; gap: 16px; margin: 8px 0 12px; }
+.menu-separator { border: none; border-top: 1px solid #eee; margin: 16px 0 0; }
+
+/* Responsif */
+@media (max-width: 768px) {
+  .gallery-edit-mode {
+    grid-template-columns: 1fr;
+  }
+  .edit-data-grid,
+  .menu-input-fields {
+    grid-template-columns: 1fr;
+  }
+  .gallery-image,
+  .menu-image-preview {
+    max-width: 100%;
+  }
+}
+
+
+/* --- Tour Route Component (Scoped) --- */
+.tour-route {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.tour-route .rute-item {
+    background-color: #a00000;
+    padding: 15px 20px;
+    border-radius: 6px;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+.tour-route .rute-header {
+    width: 100%;
+    margin-bottom: 10px;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.tour-route .rute-status {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin: 0;
+    line-height: 1;
+    margin-left: 5px;
+}
+.tour-route .btn-delete-rute {
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 2.5em;
+    padding: 0 5px;
+    line-height: 1;
+    font-weight: 300;
+}
+.tour-route .btn-delete-rute:hover {
+    color: #ffcccc;
+}
+.tour-route .rute-inputs {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+}
+.tour-route .input-group { display: block; }
+.tour-route .input-group label {
+    display: block;
+    font-size: 0.9em;
+    font-weight: bold;
+    margin-bottom: 3px;
+    color: #ffffff; /* label putih seperti di tambah rute */
+}
+.tour-route .standard-input,
+.tour-route .standard-textarea {
+    width: 100%;
+    display: block;
+}
+.tour-route textarea.standard-textarea {
+    min-height: 120px; /* deskripsi lebih tinggi untuk menampung konten */
+}
+.tour-route .btn-tambah-rute {
+    background-color: #a00000;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.tour-route .btn-tambah-rute:hover { background-color: #8c0000; }
+.tour-route .plus-icon { font-size: 1.2em; }
+
+@media (max-width: 600px) {
+    .tour-route .rute-status { font-size: 1.25em; }
 }
 

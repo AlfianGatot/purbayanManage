@@ -16,20 +16,22 @@
         </div>
 
         <div class="tourguide-list-wrapper">
-            @php
-                $allGuides = [
-                    ['id' => 10, 'name' => 'Nama Guide 1', 'phone' => '0812237832', 'operator' => 'Operator A', 'status' => 'Tersedia'],
-                    ['id' => 11, 'name' => 'Nama Guide 2', 'phone' => '0812237832', 'operator' => 'Operator B', 'status' => 'Tidak Tersedia'],
-                    ['id' => 12, 'name' => 'Nama Guide 3', 'phone' => '08123344', 'operator' => 'Operator C', 'status' => 'Tersedia'],
-                    ['id' => 13, 'name' => 'Nama Guide 4', 'phone' => '08123783', 'operator' => 'Operator D', 'status' => 'Tersedia'],
-                    ['id' => 14, 'name' => 'Nama Guide 5', 'phone' => '081235688', 'operator' => 'Operator D', 'status' => 'Tidak Tersedia'],
-                    ['id' => 15, 'name' => 'Nama Guide 6', 'phone' => '08123456', 'operator' => 'Operator D', 'status' => 'Tersedia'],
-                ];
-            @endphp
-            
-            @foreach ($allGuides as $guide)
+            @forelse ($tourGuides as $g)
+                @php
+                    $guide = [
+                        'id'         => $g->id,
+                        'name'       => $g->nama_lengkap,
+                        'skills'     => $g->keahlian,
+                        'phone'      => $g->telepon,
+                        'operator'   => $g->asal_operator,
+                        'is_active'  => $g->is_active,
+                        'image_path' => $g->gambar_muka ? 'storage/'.$g->gambar_muka : 'images/default_guide.jpg',
+                    ];
+                @endphp
                 <x-tourguide-card :guide="$guide" :showActions="false" />
-            @endforeach
+            @empty
+                <p>Tidak ada tour guide.</p>
+            @endforelse
         </div>
     </div>
 </body>

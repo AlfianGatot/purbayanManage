@@ -13,15 +13,8 @@ class Kuliner extends Model
     protected $table = 'kuliner'; // Nama tabel yang benar
 
     protected $fillable = [
-        'nama_restoran',
-        'slug',
-        'alamat',
-        'link_maps',
-        'telepon',
-        'range_harga',
-        'fasilitas',
-        'deskripsi_restoran',
-        'gambar_restoran'
+        'nama_restoran','alamat','link_maps','telepon','range_harga',
+        'fasilitas','deskripsi_restoran','gambar_restoran','slug','created_by',
     ];
 
     // Relasi ke KulinerMenu
